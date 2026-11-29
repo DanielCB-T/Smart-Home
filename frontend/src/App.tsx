@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ErrorApi } from './api';
-import IrPanel from './components/IrPanel';
 import CommandConsole from './components/CommandConsole';
 import DeviceCard from './components/DeviceCard';
 import DeviceModal from './components/DeviceModal';
 import HistoryPanel from './components/HistoryPanel';
+import IrPanel from './components/IrPanel';
 import ResultPanel from './components/ResultPanel';
 import TemperaturePanel from './components/TemperaturePanel';
 import { confirmarEliminacion, notificarError, notificarExito } from './alertas';
@@ -17,18 +17,6 @@ function mensaje(error: unknown): string {
   return error instanceof Error ? error.message : 'Error inesperado.';
 }
 
-function IconoTema({ tema }: { tema: Tema }) {
-  return tema === 'oscuro' ? (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-    </svg>
-  ) : (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-    </svg>
-  );
-}
-
 export default function App() {
   const [estado, setEstado] = useState<Estado | null>(null);
   const [ultimo, setUltimo] = useState<RespuestaComando | null>(null);
@@ -37,6 +25,7 @@ export default function App() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [tema, setTema] = useState<Tema>(temaInicial);
   const [modal, setModal] = useState<{ dispositivo: Dispositivo | null } | null>(null);
+  const entradaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => aplicarTema(tema), [tema]);
 
@@ -54,6 +43,20 @@ export default function App() {
     const temporizador = window.setInterval(() => void cargar(), INTERVALO_ACTUALIZACION_MS);
     return () => window.clearInterval(temporizador);
   }, [cargar]);
+
+  // "/" enfoca la consola desde cualquier parte, salvo que ya se esté escribiendo.
+  useEffect(() => {
+    function alPresionar(e: KeyboardEvent) {
+      const destino = e.target as HTMLElement | null;
+      const escribiendo = destino && (destino.tagName === 'INPUT' || destino.tagName === 'TEXTAREA' || destino.isContentEditable);
+      if (e.key === '/' && !escribiendo && !modal) {
+        e.preventDefault();
+        entradaRef.current?.focus();
+      }
+    }
+    window.addEventListener('keydown', alPresionar);
+    return () => window.removeEventListener('keydown', alPresionar);
+  }, [modal]);
 
   const aplicar = (r: Estado) => setEstado({ devices: r.devices, temperature: r.temperature, history: r.history });
 
@@ -121,43 +124,39 @@ export default function App() {
       aplicar(await api.eliminarDispositivo(dispositivo.id));
       notificarExito('Dispositivo eliminado', dispositivo.name);
     } catch (error) {
-      if (error instanceof ErrorApi) notificarError(error.message);
-      else notificarError(mensaje(error));
+      notificarError(error instanceof ErrorApi ? error.message : mensaje(error));
     } finally {
       setOcupado(false);
     }
   }
 
-  const activos = estado?.devices.filter(d => d.on || d.open).length ?? 0;
+  const dispositivos = estado?.devices ?? [];
+  const encendidos = dispositivos.filter(d => d.on || d.open).length;
 
   return (
     <div className="app">
       <header className="encabezado">
         <div className="identidad">
-          <span className="logo" aria-hidden="true">⌂</span>
-          <div>
-            <div className="titulo-fila">
-              <strong>SmartHome</strong>
-            </div>
-            <span className="texto-suave">Centro de control · Lenguajes y Autómatas II</span>
+          <span className={`logo ${encendidos > 0 ? 'encendido' : ''}`} aria-hidden="true" />
+          <div className="titulo-fila">
+            <strong>SmartHome</strong>
           </div>
         </div>
 
         <div className="resumen" aria-label="Resumen">
-          <span className="metrica"><strong>{estado?.devices.length ?? '—'}</strong> dispositivos</span>
-          <span className="metrica"><strong>{activos}</strong> activos</span>
-          <span className="metrica"><strong>{estado?.temperature ?? '—'}°C</strong> ambiente</span>
+          <span className="metrica"><strong>{dispositivos.length || '—'}</strong>dispositivos</span>
+          <span className="metrica"><strong>{encendidos}</strong>encendidos</span>
+          <span className="metrica"><strong>{estado?.temperature ?? '—'}°C</strong>en casa</span>
         </div>
 
         <div className="acciones-encabezado">
           <span className={`estado-conexion ${conectado ? 'en-linea' : 'sin-conexion'}`}>
             {conectado ? 'En línea' : 'Sin conexión'}
           </span>
-          <button type="button" className="boton-icono boton-tema" onClick={() => setTema(t => (t === 'oscuro' ? 'claro' : 'oscuro'))}
-            aria-label={tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-            title={tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'}>
-            <IconoTema tema={tema} />
-          </button>
+          <button type="button" className="boton-tema"
+            data-etiqueta={tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'}
+            onClick={() => setTema(t => (t === 'oscuro' ? 'claro' : 'oscuro'))}
+            aria-label={tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} />
         </div>
       </header>
 
@@ -165,52 +164,65 @@ export default function App() {
         {aviso && (
           <div className="aviso" role="alert">
             <span>{aviso}</span>
-            <button type="button" className="boton-icono" onClick={() => setAviso(null)} aria-label="Cerrar aviso">✕</button>
+            <button type="button" className="boton-texto" onClick={() => setAviso(null)} aria-label="Cerrar aviso">Cerrar</button>
           </div>
         )}
+
+        <section className="hero" aria-labelledby="titulo-hero">
+          <h1 id="titulo-hero">Escribe lo que quieres que pase en tu casa.</h1>
+          <p className="hero-texto">
+            SmartHome revisa cada instrucción, la compara con los dispositivos que existen y la ejecuta.
+            Si algo está mal, te dice en qué parte falló.
+          </p>
+          <CommandConsole ocupado={ocupado} dispositivos={dispositivos} entradaRef={entradaRef} onEjecutar={ejecutar} />
+        </section>
 
         <section aria-labelledby="titulo-dispositivos">
           <div className="cabecera-seccion">
             <div>
-              <h2 id="titulo-dispositivos" className="titulo-seccion">Dispositivos conectados</h2>
-              <p className="texto-suave">Control directo y gestión de dispositivos del hogar</p>
+              <h2 id="titulo-dispositivos">Dispositivos</h2>
+              <p className="texto-suave">Enciende una lámpara con un clic o desde la consola.</p>
             </div>
-            <button type="button" className="boton-primario" onClick={() => setModal({ dispositivo: null })} disabled={!estado}>
-              ＋ Nuevo dispositivo
+            <button type="button" className="boton-secundario" onClick={() => setModal({ dispositivo: null })} disabled={!estado}>
+              Agregar dispositivo
             </button>
           </div>
 
           {estado ? (
             <div className="cuadricula">
-              {estado.devices.map(dispositivo => (
+              {dispositivos.map(dispositivo => (
                 <DeviceCard key={dispositivo.id} dispositivo={dispositivo} ocupado={ocupado}
                   onAccion={accion} onEditar={d => setModal({ dispositivo: d })} onEliminar={eliminarDispositivo} />
               ))}
-              <button type="button" className="tarjeta tarjeta-nueva" onClick={() => setModal({ dispositivo: null })}>
-                <span className="tarjeta-nueva-icono" aria-hidden="true">＋</span>
-                <strong>Registrar dispositivo</strong>
-                <span className="texto-suave">Añade un identificador al analizador</span>
+              <button type="button" className="tarjeta-nueva" onClick={() => setModal({ dispositivo: null })}>
+                <span className="tarjeta-nueva-icono" aria-hidden="true">+</span>
+                <strong>Nuevo dispositivo</strong>
+                <span className="texto-suave">Dale un nombre y un identificador.</span>
               </button>
             </div>
           ) : (
-            <p className="texto-suave">{conectado ? 'Cargando dispositivos…' : 'No se pudo conectar con la API. Revisa que el backend esté activo en el puerto 3001.'}</p>
+            <p className="texto-suave">{conectado ? 'Cargando dispositivos…' : 'No hay conexión con la API. Revisa que el backend esté activo en el puerto 3001.'}</p>
           )}
         </section>
 
         <div className="dos-columnas">
           <div className="columna">
-            <TemperaturePanel temperatura={estado?.temperature ?? 28} ocupado={ocupado} onFijar={fijarTemperatura} />
-            <CommandConsole ocupado={ocupado} onEjecutar={ejecutar} />
-            <ResultPanel respuesta={ultimo} />
+            <ResultPanel key={ultimo?.result.id ?? 'vacio'} respuesta={ultimo} />
             <IrPanel analisis={ultimo?.analysis ?? null} />
           </div>
-          <div className="columna columna-historial">
-            <HistoryPanel historial={estado?.history ?? []} />
+          <div className="columna">
+            <TemperaturePanel temperatura={estado?.temperature ?? 28} ocupado={ocupado} onFijar={fijarTemperatura} />
+            <div className="columna-historial">
+              <HistoryPanel historial={estado?.history ?? []} />
+            </div>
           </div>
         </div>
       </main>
 
-      <footer className="pie">SmartHome · Proyecto integrador · Lenguajes y Autómatas II</footer>
+      <footer className="pie">
+        <span>SmartHome · Proyecto integrador · Lenguajes y Autómatas II</span>
+        <span>Atajo: / para escribir una instrucción</span>
+      </footer>
 
       <DeviceModal
         abierto={modal !== null}
