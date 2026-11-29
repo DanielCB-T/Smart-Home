@@ -12,8 +12,12 @@ Proyecto integrador de Lenguajes y Autómatas II. Opción 1: SmartHome.
 | Lenguaje (léxico, sintaxis, semántica, IR) | Python, módulos `app/language` y `app/semantic` |
 | Persistencia | SQLite (módulo `sqlite3`), migraciones SQL en `backend/db/` |
 | Interfaz | React 19 + TypeScript + Vite |
-| Correo de pruebas | Mailpit (reservado para la tarjeta S2-18) |
+| Correo de pruebas | Mailpit (SMTP en `mailpit:1025`, bandeja en http://localhost:8025) |
 | Contenedores | Docker Compose |
+
+## Documentación
+
+El índice completo está en `docs/documentacion_tecnica.md`. Incluye arquitectura, gramática, optimizaciones, ejecución, pruebas, instalación con Docker, API y el guion de la demostración.
 
 ## Documentación interactiva de la API
 
@@ -148,7 +152,7 @@ Ejecuta estas instrucciones en la consola o con `POST /api/command`, en este ord
 | `SI temperatura > 30 ENTONCES ENCENDER ventilador1` | 200, condición falsa (temperatura 28 °C) |
 | Después de `PUT /api/temperature` con `{"temperature": 35}`, repite `SI temperatura > 30 ENTONCES ENCENDER ventilador1` | 200, el ventilador se enciende |
 | `SI luz_sala == ENCENDIDO ENTONCES APAGAR luz_sala` | 200, se ejecuta solo si la luz está encendida |
-| `NOTIFICAR "Prueba"` | 422, sintaxis válida; ejecución pendiente (S2-10) |
+| `NOTIFICAR "Prueba"` | 200, notificación registrada en el historial |
 
 ## Gestión de dispositivos
 

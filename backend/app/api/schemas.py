@@ -37,7 +37,7 @@ class Estado(BaseModel):
 
 
 class Comando(BaseModel):
-    command: str = Field(min_length=1, max_length=300, examples=["ENCENDER luz_sala"])
+    command: str = Field(min_length=1, max_length=1000, examples=["ENCENDER luz_sala"])
 
 
 class AccionDispositivo(BaseModel):
@@ -66,6 +66,7 @@ class Analisis(BaseModel):
     ast: Optional[dict] = None
     ir: Optional[dict] = None
     ir_tac: Optional[list[str]] = Field(default=None, description='IR en código de tres direcciones')
+    optimizaciones: Optional[list[dict]] = Field(default=None, description='Optimizaciones aplicadas al IR')
     error: Optional[ErrorLenguajeModelo] = None
 
 

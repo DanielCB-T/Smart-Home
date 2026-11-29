@@ -35,17 +35,18 @@ def test_apagar_despues_de_encender(cliente):
     assert cliente.get("/api/devices/luz_sala").json()["on"] is False
 
 
-def test_encender_un_dispositivo_ya_encendido_falla(cliente):
+def test_encender_un_dispositivo_ya_encendido_es_idempotente(cliente):
     comando(cliente, "ENCENDER luz_sala")
     r = comando(cliente, "ENCENDER luz_sala")
-    assert r.status_code == 422
-    assert "ya está ENCENDIDO" in r.json()["result"]["message"]
+    assert r.status_code == 200
+    assert "ya estaba ENCENDIDO" in r.json()["result"]["message"]
+    assert cliente.get("/api/devices/luz_sala").json()["on"] is True
 
 
 def test_activar_y_desactivar_alarma(cliente):
-    # La alarma inicia DESACTIVADA: desactivarla de nuevo debe fallar.
+    # La alarma inicia DESACTIVADA: desactivarla de nuevo no cambia nada (SET_STATE idempotente).
     assert cliente.get("/api/devices/alarma1").json()["estado"] == "DESACTIVADA"
-    assert comando(cliente, "DESACTIVAR alarma1").status_code == 422
+    assert comando(cliente, "DESACTIVAR alarma1").status_code == 200
     assert comando(cliente, "ACTIVAR alarma1").status_code == 200
     assert cliente.get("/api/devices/alarma1").json()["estado"] == "ACTIVADA"
     assert comando(cliente, "DESACTIVAR alarma1").status_code == 200
@@ -109,11 +110,10 @@ def test_condicional_sobre_estado_de_dispositivo(cliente):
     assert cliente.get("/api/devices/luz_sala").json()["on"] is False
 
 
-def test_notificar_es_valido_pero_pendiente(cliente):
+def test_notificar_se_registra(cliente):
     r = comando(cliente, 'NOTIFICAR "Prueba"')
-    assert r.status_code == 422
-    assert r.json()["analysis"]["ok"] is True
-    assert "aún no tiene ejecución" in r.json()["result"]["message"]
+    assert r.status_code == 200
+    assert "Prueba" in r.json()["result"]["message"]
 
 
 def test_analyze_no_ejecuta_ni_registra(cliente):

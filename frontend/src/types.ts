@@ -31,11 +31,21 @@ export interface ErrorLenguaje {
   columna: number;
 }
 
+export interface Optimizacion {
+  optimizacion: 'SET_STATE_REDUNDANTE' | 'ASIGNACION_SOBRESCRITA';
+  linea?: number;
+  dispositivo: string;
+  valor?: string;
+  valor_descartado?: string;
+  valor_final?: string;
+}
+
 export interface Analisis {
   ok: boolean;
   ast?: unknown;
   ir?: { version?: string; instrucciones: Record<string, unknown>[] };
   ir_tac?: string[];
+  optimizaciones?: Optimizacion[];
   error?: ErrorLenguaje;
 }
 

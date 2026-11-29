@@ -394,6 +394,15 @@ components:
           - type: 'null'
           title: Ir Tac
           description: IR en código de tres direcciones
+        optimizaciones:
+          anyOf:
+          - items:
+              additionalProperties: true
+              type: object
+            type: array
+          - type: 'null'
+          title: Optimizaciones
+          description: Optimizaciones aplicadas al IR
         error:
           anyOf:
           - $ref: '#/components/schemas/ErrorLenguajeModelo'
@@ -406,7 +415,7 @@ components:
       properties:
         command:
           type: string
-          maxLength: 300
+          maxLength: 1000
           minLength: 1
           title: Command
           examples:

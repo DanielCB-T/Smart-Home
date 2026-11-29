@@ -17,7 +17,7 @@ El sistema se organiza en cuatro capas:
 3. **Pipeline de lenguaje (Python).** Tres fases dentro del mismo proceso:
    - Léxica y sintáctica: `app/language/` (lexer, parser, AST).
    - Semántica: `app/semantic/` (tabla de símbolos, validador, construcción de instrucciones, IR y código de tres direcciones).
-4. **Ejecución.** `app/servicios/ejecutor.py` aplica las instrucciones sobre la base de datos. `app/ejecucion/vm.py` define el esqueleto de la máquina virtual con sus seis pasos, que se implementará en S2-17.
+4. **Optimización y ejecución.** `app/optimizador/` aplica dos optimizaciones al IR. `app/ejecucion/vm.py` ejecuta el IR optimizado en seis pasos por instrucción, sobre la base de datos (ver `docs/ejecutor.md`).
 
 ## Flujo de una instrucción
 
@@ -26,12 +26,12 @@ El sistema se organiza en cuatro capas:
 3. La tabla de símbolos se carga desde la base de datos, para que el análisis use los dispositivos reales.
 4. El validador semántico comprueba existencia, compatibilidad y estados. Se detiene en el primer error.
 5. Se construyen las instrucciones semánticas y el IR.
-6. El ejecutor aplica las instrucciones en orden y registra el resultado en el historial.
+6. El optimizador reduce el IR y la máquina virtual lo ejecuta dentro de un punto de guardado: si una instrucción falla, se revierte todo el programa.
 7. La API devuelve el resultado, el AST, el IR y el estado completo del sistema.
 
 ## Consecuencias
 
 - El análisis y la ejecución comparten la misma base de datos, así que no hay riesgo de que la validación use datos distintos de los que se modifican.
 - Cada fase tiene su módulo y sus pruebas en `backend/tests/`.
-- La ejecución de `CONSULTAR`, `LISTAR`, `NOTIFICAR` y `ENVIAR CORREO` está pendiente (S2-09, S2-10 y S2-18). Esas instrucciones se analizan completamente, pero la API responde que su ejecución aún no está implementada.
-- La máquina virtual todavía no ejecuta el IR. Hoy el ejecutor interpreta directamente las instrucciones semánticas.
+- Todas las instrucciones del lenguaje son ejecutables: control de dispositivos, consultas, listados, notificaciones, correo y condicionales.
+- La máquina virtual ejecuta el IR, no el AST. Por eso las optimizaciones afectan lo que realmente se ejecuta.

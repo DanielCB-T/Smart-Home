@@ -1,16 +1,21 @@
 import { useState, type KeyboardEvent } from 'react';
 
-export const ejemplos = [
-  'ENCENDER luz_sala',
-  'APAGAR luz_sala',
-  'ENCENDER ventilador1',
-  'ABRIR puerta_principal',
-  'DESACTIVAR alarma1',
-  'SI temperatura > 30 ENTONCES ENCENDER ventilador1',
-  'SI luz_sala == ENCENDIDO ENTONCES APAGAR luz_sala',
-  'ENCENDER dispositivo99',
-  'ENCENDER alarma1',
-  'ENCENDER led1@'
+interface Ejemplo {
+  etiqueta: string;
+  texto: string;
+}
+
+export const ejemplos: Ejemplo[] = [
+  { etiqueta: 'ENCENDER led1', texto: 'ENCENDER led1' },
+  { etiqueta: 'CONSULTAR led1', texto: 'CONSULTAR led1' },
+  { etiqueta: 'LISTAR DISPOSITIVOS', texto: 'LISTAR DISPOSITIVOS' },
+  { etiqueta: 'ABRIR puerta_principal', texto: 'ABRIR puerta_principal' },
+  { etiqueta: 'SI temperatura > 30 ENTONCES ENCENDER ventilador1', texto: 'SI temperatura > 30 ENTONCES ENCENDER ventilador1' },
+  { etiqueta: 'SI led1 == ENCENDIDO ENTONCES APAGAR led1', texto: 'SI led1 == ENCENDIDO ENTONCES APAGAR led1' },
+  { etiqueta: 'NOTIFICAR "Prueba"', texto: 'NOTIFICAR "Prueba"' },
+  { etiqueta: 'Programa de 3 líneas (se optimiza)', texto: 'ENCENDER led1\nENCENDER led1\nAPAGAR led1' },
+  { etiqueta: 'ENCENDER dispositivo99', texto: 'ENCENDER dispositivo99' },
+  { etiqueta: 'ENCENDER led1@', texto: 'ENCENDER led1@' }
 ];
 
 interface Props {
@@ -23,6 +28,8 @@ export default function CommandConsole({ ocupado, onEjecutar }: Props) {
   const [historial, setHistorial] = useState<string[]>([]);
   const [indice, setIndice] = useState<number | null>(null);
 
+  const lineas = texto.split('\n').length;
+
   function enviar(valor = texto) {
     const limpio = valor.trim();
     if (!limpio || ocupado) return;
@@ -32,12 +39,20 @@ export default function CommandConsole({ ocupado, onEjecutar }: Props) {
     setTexto('');
   }
 
-  function teclas(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') { e.preventDefault(); enviar(); }
+  function teclas(e: KeyboardEvent<HTMLTextAreaElement>) {
+    // Enter ejecuta; Shift+Enter agrega una línea (programa de varias instrucciones).
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      enviar();
+      return;
+    }
+    // Flechas arriba/abajo repiten comandos solo cuando el campo tiene una sola línea.
+    if (lineas > 1) return;
     if (e.key === 'ArrowUp' && historial.length) {
       e.preventDefault();
       const siguiente = indice === null ? 0 : Math.min(indice + 1, historial.length - 1);
-      setIndice(siguiente); setTexto(historial[siguiente]);
+      setIndice(siguiente);
+      setTexto(historial[siguiente]);
     }
     if (e.key === 'ArrowDown' && indice !== null) {
       e.preventDefault();
@@ -50,16 +65,19 @@ export default function CommandConsole({ ocupado, onEjecutar }: Props) {
   return (
     <section className="tarjeta consola" aria-labelledby="titulo-consola">
       <header className="tarjeta-titulo">
-        <h2 id="titulo-consola">Consola de instrucciones</h2>
-        <span className="texto-suave">↑ ↓ para repetir comandos</span>
+        <div>
+          <h2 id="titulo-consola">Consola de instrucciones</h2>
+          <p className="texto-suave">Enter ejecuta · Shift+Enter agrega una línea</p>
+        </div>
+        <span className="texto-suave">{lineas} {lineas === 1 ? 'línea' : 'líneas'}</span>
       </header>
       <div className="entrada-comando">
         <span className="prompt" aria-hidden="true">&gt;</span>
-        <input
-          type="text"
+        <textarea
           value={texto}
-          maxLength={300}
-          placeholder="Escribe una instrucción, por ejemplo: ENCENDER luz_sala"
+          rows={Math.min(Math.max(lineas, 1), 6)}
+          maxLength={1000}
+          placeholder="Escribe una instrucción, por ejemplo: ENCENDER led1"
           onChange={e => setTexto(e.target.value)}
           onKeyDown={teclas}
           aria-label="Instrucción"
@@ -73,8 +91,8 @@ export default function CommandConsole({ ocupado, onEjecutar }: Props) {
       <div className="ejemplos">
         <span className="texto-suave">Prueba:</span>
         {ejemplos.map(ej => (
-          <button key={ej} type="button" className="chip chip-codigo" onClick={() => enviar(ej)} disabled={ocupado}>
-            {ej}
+          <button key={ej.etiqueta} type="button" className="chip chip-codigo" onClick={() => enviar(ej.texto)} disabled={ocupado}>
+            {ej.etiqueta}
           </button>
         ))}
       </div>

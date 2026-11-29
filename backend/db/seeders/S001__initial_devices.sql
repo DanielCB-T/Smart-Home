@@ -1,4 +1,6 @@
 INSERT OR IGNORE INTO devices(id, name, type, enabled) VALUES
+  ('led1', 'LED 1', 'luz', 0),
+  ('led2', 'LED 2', 'luz', 0),
   ('luz_sala', 'Luz de sala', 'luz', 0),
   ('luz_cocina', 'Luz de cocina', 'luz', 0),
   ('ventilador1', 'Ventilador 1', 'ventilador', 0),

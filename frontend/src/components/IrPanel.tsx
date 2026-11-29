@@ -1,4 +1,11 @@
-import type { Analisis } from '../types';
+import type { Analisis, Optimizacion } from '../types';
+
+function descripcion(o: Optimizacion): string {
+  if (o.optimizacion === 'SET_STATE_REDUNDANTE') {
+    return `Se eliminó ${o.dispositivo} = ${o.valor} repetido: no cambia el estado (idempotente).`;
+  }
+  return `Se eliminó ${o.dispositivo} = ${o.valor_descartado}: se sobrescribe por ${o.valor_final} sin lecturas intermedias.`;
+}
 
 interface Props {
   analisis: Analisis | null;
@@ -31,6 +38,15 @@ export default function IrPanel({ analisis }: Props) {
             </div>
           ))}
         </pre>
+      )}
+
+      {analisis?.ok && analisis.optimizaciones && analisis.optimizaciones.length > 0 && (
+        <div className="optimizaciones">
+          <h3>Optimizaciones aplicadas</h3>
+          <ul>
+            {analisis.optimizaciones.map((o, i) => <li key={i}>{descripcion(o)}</li>)}
+          </ul>
+        </div>
       )}
     </section>
   );

@@ -10,12 +10,12 @@ Cada comando tiene una producción en `gramatica.ebnf`, un nodo en el AST y una 
 | DESACTIVAR | `DESACTIVAR <alarma>` | `Control` | `CONTROL_DISPOSITIVO` | S1 (FastAPI) |
 | ABRIR | `ABRIR <puerta>` | `Control` | `CONTROL_DISPOSITIVO` | S1 (FastAPI) |
 | CERRAR | `CERRAR <puerta>` | `Control` | `CONTROL_DISPOSITIVO` | S1 (FastAPI) |
-| CONSULTAR | `CONSULTAR <dispositivo>` | `Consultar` | `CONSULTA_DISPOSITIVO` | Pendiente, S2-09 |
-| LISTAR | `LISTAR DISPOSITIVOS` | `Listar` | `LISTAR_DISPOSITIVOS` | Pendiente, S2-09 |
-| ESTABLECER | `ESTABLECER <sensor> <número>` | `Establecer` | `ESTABLECER_SENSOR` | Pendiente |
-| NOTIFICAR | `NOTIFICAR "<mensaje>"` | `Notificar` | `NOTIFICACION` | Pendiente, S2-10 |
-| ENVIAR CORREO | `ENVIAR CORREO A "<correo>" MENSAJE "<texto>"` | `EnviarCorreo` | `ENVIO_CORREO` | Pendiente, S2-18 |
-| SI ... ENTONCES | `SI <identificador> <operador> <valor> ENTONCES <instrucción simple>` | `Condicional` | `CONDICIONAL` | Parcial: solo condiciones sobre `temperatura` |
+| CONSULTAR | `CONSULTAR <dispositivo>` | `Consultar` | `CONSULTA_DISPOSITIVO` | Ejecutable |
+| LISTAR | `LISTAR DISPOSITIVOS` | `Listar` | `LISTAR_DISPOSITIVOS` | Ejecutable |
+| ESTABLECER | `ESTABLECER <sensor> <número>` | `Establecer` | `ESTABLECER_SENSOR` | Ejecutable |
+| NOTIFICAR | `NOTIFICAR "<mensaje>"` | `Notificar` | `NOTIFICACION` | Ejecutable |
+| ENVIAR CORREO | `ENVIAR CORREO A "<correo>" MENSAJE "<texto>"` | `EnviarCorreo` | `ENVIO_CORREO` | Ejecutable (Mailpit) |
+| SI ... ENTONCES | `SI <identificador> <operador> <valor> ENTONCES <instrucción simple>` | `Condicional` | `CONDICIONAL` | Ejecutable (sobre dispositivos y temperatura) |
 
 ## Dispositivos y operaciones
 
