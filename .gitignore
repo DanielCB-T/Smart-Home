@@ -5,6 +5,7 @@ backend/data/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+.vscode/
 .env
 .env.*
 !.env.example

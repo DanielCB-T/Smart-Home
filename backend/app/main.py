@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.api.routes import router
-from app.config import origenes_cors
+from app.config import expresion_origenes_lan, origenes_cors
 from app.db import inicializar
 
 
@@ -35,6 +35,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origenes_cors(),
+    allow_origin_regex=expresion_origenes_lan(),
     allow_methods=["*"],
     allow_headers=["*"],
 )
