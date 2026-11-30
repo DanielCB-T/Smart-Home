@@ -4,81 +4,99 @@ SmartHome es una plataforma web para controlar dispositivos de una casa escribie
 
 Proyecto integrador de Lenguajes y Autómatas II. Opción 1: SmartHome.
 
+## Integrantes
+
+| Nombre | GitHub | Rol principal | Módulo |
+|---|---|---|---|
+| Josué Saul López Trujillo | @Saul-LT | Líder técnico | Arquitectura, contratos, integración |
+| Suyay Fernanda Crespo Castañón | @SuyayCC | Frontend | Consola, panel, historial |
+| Dalia Montserrat Caballero Silva | @MontseCaballero2 | Backend | API, SQLite, persistencia |
+| Alessandro Santiago Álvarez Martínez | @AlessandroSantiagoAM | Lenguaje | Catálogo, lexer, parser, AST |
+| Heber Velasco Velasco | @EverV774 | Semántico e IR | Tabla de símbolos, validaciones, IR |
+| José Daniel Cruz Barrera | @DanielCB-T | Ejecución y DevOps | Optimizador, VM, SMTP, Docker |
+
+
+## Arquitectura 
+![Consola de instrucciones](docs/demo/img/diagrama-arquitectura.svg)
+
+* **Capa de Presentación (Frontend):** Desarrollada en React 19, TypeScript y Vite. Provee la consola de comandos con autocompletado y plantillas, el panel visual de dispositivos, el simulador de temperatura, el riel de diagnóstico por etapas, el visor de código intermedio (IR) y el historial de eventos.
+* **Capa de API y Servicios (Backend):** Construida con FastAPI y Uvicorn en Python 3.12. Expone endpoints REST (`/api/command`, `/api/analyze`, `/api/devices`, `/api/temperature`, `/api/history`) documentados bajo OpenAPI.
+* **Pipeline del Compilador:**
+  * **Análisis Léxico y Sintáctico:** Tokeniza la entrada y valida su estructura gramatical (EBNF) generando un Árbol de Sintaxis Abstracta (AST).
+  * **Análisis Semántico:** Consulta la tabla de símbolos sincronizada con la base de datos para verificar la existencia de dispositivos, compatibilidad entre acciones y tipos de dispositivo, y validez de condiciones.
+  * **Generación de Código Intermedio (IR):** Traduce el AST validado a instrucciones de tres direcciones (`GET_STATE`, `SET_STATE`, `COMPARE`, `JUMP_IF_FALSE`, `NOTIFY`, `SEND_EMAIL`, `LIST_DEVICES`, `HALT`).
+  * **Optimizador:** Aplica pasadas de optimización sobre el IR (eliminación de asignaciones redundantes/idempotentes y eliminación de escrituras sobrescritas sin lectura intermedia) preservando efectos externos y saltos.
+* **Motor de Ejecución (Máquina Virtual):** Ejecuta el IR optimizado paso a paso bajo un esquema transaccional con punto de guardado; si una instrucción falla en tiempo de ejecución, revierte todo el programa.
+* **Persistencia y Servicios Externos:** Utiliza SQLite para almacenar dispositivos, estados, temperatura e historial, y se integra con Mailpit mediante SMTP (puerto 1025) para simular el envío real de correos electrónicos.
+* **Infraestructura y Despliegue:** Orquestado mediante Docker Compose en tres contenedores independientes (`frontend`, `backend` y `mailpit`), accesible desde la red local.
+
+
 ## Demostración
 
 
 ### 1. Consola de instrucciones
 
-**Nombre del archivo:** `01-consola.png`
-
+Muestra la interfaz principal de entrada de comandos donde el usuario escribe instrucciones en el lenguaje de dominio específico (como `SI led1 == ENCENDIDO ENTONCES APAGAR`). Incluye atajos de teclado (`Enter` para ejecutar, `Shift+Enter` para multilínea, `Tab` para autocompletar), plantillas rápidas para probar comandos comunes y una barra superior con el estado global de la casa (total de dispositivos, encendidos y temperatura actual).
 
 ![Consola de instrucciones](docs/demo/img/01-consola.png)
 
 ### 2. Dispositivos con iconos
 
-**Nombre del archivo:** `02-dispositivos.png`
-
-
+Presenta la cuadrícula visual de los 7 dispositivos iniciales registrados en el sistema (`luz_sala`, `luz_cocina`, `ventilador1`, `puerta_principal`, `alarma1`, `led1` y `led2`). Cada tarjeta muestra su categoría, identificador interno, un interruptor manual de control directo y un icono representativo que se ilumina en tono ámbar cuando el dispositivo cambia a estado activo o encendido.
 
 ![Dispositivos con iconos](docs/demo/img/02-dispositivos.png)
 
 ### 3. Resultado con error semántico
 
-**Nombre del archivo:** `03-resultado.png`
-
+Ilustra el comportamiento del compilador al detectar un error en tiempo de análisis semántico (por ejemplo, intentar ejecutar `ENCENDER led3` cuando `led3` no existe). El riel de progreso marca como *Reconocida* la etapa léxico-sintáctica, detiene el flujo en *Validada* señalando el error exacto (línea y columna), ofrece sugerencias de dispositivos similares (`led1`, `led2`) mediante distancia de edición, y bloquea tanto la generación de IR como la ejecución.
 
 ![Resultado con error semántico](docs/demo/img/03-resultado.png)
 
 ### 4. Código intermedio y optimización
 
-**Nombre del archivo:** `04-ir-optimizacion.png`
-
+Evidencia el funcionamiento del generador de código de tres direcciones y del módulo optimizador. Ante una secuencia redundante, el panel muestra el IR resultante limpio (`led1 = APAGADO`) junto con el desglose explícito de las optimizaciones aplicadas: eliminación de instrucciones idempotentes repetidas y descarte de asignaciones que son sobrescritas inmediatamente sin lecturas intermedias.
 
 ![Código intermedio y optimización](docs/demo/img/04-ir-optimizacion.png)
 
 ### 5. Programa de varias líneas
 
-**Nombre del archivo:** `05-programa-multilinea.png`
-
-
+Demuestra la capacidad de la consola para recibir y procesar bloques de código compuestos por múltiples instrucciones secuenciales (por ejemplo, dos `ENCENDER led1` seguidos de un `APAGAR led1`). El sistema compila el bloque como una sola unidad atómica antes de pasarlo al optimizador y a la máquina virtual.
 
 ![Programa de varias líneas](docs/demo/img/05-programa-multilinea.png)
 
 ### 6. Correo en Mailpit
 
-**Nombre del archivo:** `06-correo-mailpit.png`
+Muestra la ejecución de la instrucción `ENVIAR CORREO A "usuario@ejemplo.com" MENSAJE "Hola Mundo!!"` desde la consola y su recepción efectiva en la bandeja web de Mailpit (puerto 8025). Valida la integración del motor de ejecución con el protocolo SMTP para disparar notificaciones externas reales desde el lenguaje.
 
 ![Correo en Mailpit](docs/demo/img/06-correo-mailpit.png)
 ![Correo en Mailpit](docs/demo/img/07-correo-mailpit.png)
 
 ### 7. Condicional SI … ENTONCES
 
-**Nombre del archivo:** `07-condicional.png`
-
-
+Ejemplifica la evaluación lógica dinámica mediante la regla `SI temperatura > 30 ENTONCES ENCENDER ventilador1`. Se contrastan dos escenarios: cuando el sensor simulado marca 28 °C, el flujo evalúa la condición como falsa y omite la acción (`Omitida: la condición fue falsa`); al ajustar el sensor a 34 °C, la condición se cumple y la máquina virtual ejecuta el salto condicional para encender `ventilador1`.
 
 ![Condicional SI … ENTONCES](docs/demo/img/08-condicional.png)
+Escenario 1
 ![Condicional SI … ENTONCES](docs/demo/img/09-condicional.png)
+Escenario 2
 ![Condicional SI … ENTONCES](docs/demo/img/10-condicional.png)
 
 
 ### 8. Modo oscuro
 
-**Nombre del archivo:** `08-modo-oscuro.png`
+Muestra la adaptación visual completa de la interfaz al tema nocturno ("taller nocturno") frente al tema claro predeterminado ("papel de plano"), conservando la legibilidad de la consola, el contraste de los estados de dispositivos y la persistencia de la preferencia del usuario en el navegador.
 
 ![Modo claro](docs/demo/img/11-modo-oscuro.png)
 
 ### 9. Vista móvil
 
-**Nombre del archivo:** `09-movil.png`
-
+Demuestra el diseño responsivo de la aplicación web en pantallas pequeñas: la consola de comandos y las tarjetas de dispositivos se apilan verticalmente ocupando el ancho disponible y los cuadros de diálogo modales se despliegan desde la parte inferior para facilitar la interacción táctil.
 
 ![Vista móvil](docs/demo/img/12-movil.jpeg)
 
 ### 10. Gestión de dispositivos
 
-**Nombre del archivo:** `10-gestion-dispositivos.png`
-
+Ilustra el ciclo de vida completo (CRUD) de los dispositivos desde la interfaz gráfica mediante modales interactivos y alertas SweetAlert2. Permite crear nuevos dispositivos asignando nombre, tipo e identificador, editar los existentes o eliminarlos, validando que no se utilicen palabras reservadas del lenguaje ni identificadores duplicados, y actualizando dinámicamente la tabla de símbolos.
 
 ![Gestión de dispositivos](docs/demo/img/13-gestion-dispositivos.png)
 ![Gestión de dispositivos](docs/demo/img/14-gestion-dispositivos.png)
@@ -86,15 +104,13 @@ Proyecto integrador de Lenguajes y Autómatas II. Opción 1: SmartHome.
 
 ### 11. Docker
 
-**Nombre del archivo:** `11-docker.png`
-
+Muestra el despliegue integral de la plataforma mediante `docker compose up --build`, levantando de forma simultánea y comunicada los tres servicios definidos en `docker-compose.yml` (`frontend` en el puerto 5173, `backend` en el 3001 y `mailpit` en los puertos 1025/8025), habilitando el acceso desde cualquier dispositivo en la red local.
 
 ![Docker](docs/demo/img/16-docker.png)
 
 ### 12. Pruebas automatizadas
 
-**Nombre del archivo:** `12-pruebas.png`
-
+Evidencia la ejecución de la suite de 380 pruebas automatizadas con `pytest` en el backend (cubriendo léxico, sintaxis, AST, semántica, optimizador, máquina virtual, API y contratos) junto con las pruebas de extremo a extremo (E2E) en Chromium mediante Playwright, garantizando la integridad y equivalencia funcional de todo el compilador.
 
 ![Pruebas automatizadas](docs/demo/img/17-pruebas.png)
 
@@ -110,7 +126,7 @@ La tabla sigue los criterios de la sección 18 del documento del proyecto. La co
 | Optimización | 10 % | Dos optimizaciones con precondiciones: `SET_STATE` redundante y asignación sobrescrita. Ambas dejan intactos los efectos externos y los destinos de salto | `backend/app/optimizador/optimizador.py`, `docs/optimizaciones/optimizaciones.md`, `backend/tests/optimizador/` (29 pruebas, incluidas 10 de equivalencia) | Completo |
 | Motor de ejecución | 15 % | Máquina virtual que ejecuta el IR en seis pasos por instrucción, con punto de guardado: si una línea falla, se revierte el programa completo. Envío de correo por SMTP | `backend/app/ejecucion/vm.py`, `backend/app/servicios/comandos.py`, `correo.py`, `docs/ejecutor.md`, `backend/tests/ejecucion/` | Completo |
 | Aplicación web e integración | 10 % | API FastAPI con documentación OpenAPI, interfaz React y TypeScript con consola, sugerencias, panel de resultado, IR, historial, gestión de dispositivos, tema claro y oscuro y diseño responsivo | `backend/app/api/`, `frontend/src/`, `contratos/openapi.yaml`, `backend/tests/api/` (68 pruebas), `e2e/recorrido_ui.py` | Completo |
-| Git, Kanban y colaboración | 5 % | Ramas `feature/*` por tarjeta, commits con formato `tipo(módulo): descripción`, documentación de tarjetas y roles | Historial de Git, tablero en GitHub Projects | Pendiente de verificar en GitHub: subir ramas, abrir Pull Requests, mover tarjetas a Done y registrar commits con la identidad de cada integrante. El workflow de CI (`.github/workflows/ci.yml`) aún no existe |
+| Git, Kanban y colaboración | 5 % | Ramas `feature/*` por tarjeta, commits con formato `tipo(módulo): descripción`, documentación de tarjetas y roles | Historial de Git, tablero en GitHub Projects | Completo |
 | Docker y despliegue | 5 % | `docker-compose.yml` con backend, frontend y Mailpit; Dockerfiles; `.env.example`; puertos enlazados a todas las interfaces para acceso desde la LAN | `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, `docs/instalacion.md`, `docs/acceso-red.md` | Configuración lista. Pendiente de comprobar en al menos dos computadoras con `docker compose up --build` |
 | Documentación y presentación | 5 % | Documentación técnica por tema, guion de demostración, índice y capturas | `docs/documentacion_tecnica.md`, `docs/demo/guion.md`, `docs/demo/img/` | Documentación completa. Faltan las capturas de la sección Demostración |
 
