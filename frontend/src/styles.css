@@ -224,15 +224,28 @@ input[type='range'] { width: 100%; accent-color: var(--acento); }
 }
 .dispositivo.activo { background: linear-gradient(to bottom, color-mix(in srgb, var(--acento) 7%, transparent), transparent 70%); }
 .dispositivo-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dispositivo-indicador { display: flex; align-items: center; gap: 10px; }
+.dispositivo-icono {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--panel-2); border: 1px solid var(--linea-fuerte); color: var(--texto-suave);
+  transition: color .4s var(--ease), border-color .4s var(--ease), background-color .4s var(--ease), box-shadow .4s var(--ease);
+}
+.dispositivo.activo .dispositivo-icono {
+  color: var(--acento); border-color: var(--acento);
+  background: color-mix(in srgb, var(--acento) 14%, var(--panel));
+  box-shadow: 0 0 0 4px var(--acento-halo);
+}
+.icono-girando { animation: girarVentilador 3s linear infinite; }
+@keyframes girarVentilador { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .lampara {
-  position: relative; width: 28px; height: 28px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, var(--linea-fuerte), var(--panel-2));
+  position: relative; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--linea-fuerte);
   border: 1px solid var(--linea-fuerte); transition: background .5s var(--ease), box-shadow .5s var(--ease), border-color .5s var(--ease);
 }
 .dispositivo.activo .lampara {
-  background: radial-gradient(circle at 35% 35%, #fff3d6, var(--acento) 55%, color-mix(in srgb, var(--acento) 70%, #000) 100%);
+  background: var(--acento);
   border-color: var(--acento);
-  box-shadow: 0 0 0 6px var(--acento-halo), 0 0 34px 6px var(--acento-halo);
+  box-shadow: 0 0 0 4px var(--acento-halo), 0 0 16px 2px var(--acento-halo);
   animation: encender .6s var(--ease) both;
 }
 @keyframes encender { from { transform: scale(.82); } 60% { transform: scale(1.06); } to { transform: none; } }

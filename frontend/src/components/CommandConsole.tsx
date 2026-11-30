@@ -12,6 +12,7 @@ export const ejemplos: Ejemplo[] = [
   { etiqueta: 'LISTAR DISPOSITIVOS', texto: 'LISTAR DISPOSITIVOS' },
   { etiqueta: 'ABRIR puerta_principal', texto: 'ABRIR puerta_principal' },
   { etiqueta: 'SI temperatura > 30 ENTONCES ENCENDER ventilador1', texto: 'SI temperatura > 30 ENTONCES ENCENDER ventilador1' },
+  { etiqueta: 'ENVIAR CORREO', texto: 'ENVIAR CORREO A "usuario@ejemplo.com" MENSAJE "Hola desde SmartHome"' },
   { etiqueta: 'Programa de 3 líneas', texto: 'ENCENDER led1\nENCENDER led1\nAPAGAR led1' },
   { etiqueta: 'ENCENDER dispositivo99', texto: 'ENCENDER dispositivo99' },
   { etiqueta: 'ENCENDER led1@', texto: 'ENCENDER led1@' }
@@ -62,6 +63,14 @@ export default function CommandConsole({ ocupado, dispositivos, entradaRef, onEj
     partes[partes.length - 1] = s.texto;
     setTexto(partes.join('') + ' ');
     setActiva(0);
+    entradaRef.current?.focus();
+  }
+
+  function cargarEjemplo(valor: string) {
+    setTexto(valor);
+    setIndice(null);
+    setActiva(0);
+    setEnfocado(false);
     entradaRef.current?.focus();
   }
 
@@ -145,7 +154,9 @@ export default function CommandConsole({ ocupado, dispositivos, entradaRef, onEj
         <div className="ejemplos">
           <span className="texto-suave">Probar</span>
           {ejemplos.map(ej => (
-            <button key={ej.etiqueta} type="button" className="chip chip-codigo" onClick={() => enviar(ej.texto)} disabled={ocupado}>
+            <button key={ej.etiqueta} type="button" className="chip chip-codigo"
+              title="Insertar instrucción en la consola para ejecutarla después"
+              onClick={() => cargarEjemplo(ej.texto)} disabled={ocupado}>
               {ej.etiqueta}
             </button>
           ))}
