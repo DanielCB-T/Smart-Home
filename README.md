@@ -6,15 +6,11 @@ Proyecto integrador de Lenguajes y Autómatas II. Opción 1: SmartHome.
 
 ## Demostración
 
-Cada captura tiene su nombre de archivo y su pasos para obtenerla. Guarda tu imagen en `docs/demo/img/` con el nombre indicado: la línea de imagen ya está en el README y se verá en cuanto exista el archivo.
-
-Si el espacio aparece vacío, es porque la imagen todavía no está en la carpeta.
 
 ### 1. Consola de instrucciones
 
 **Nombre del archivo:** `01-consola.png`
 
-**Cómo capturarla:** Escribe `SI led1 == ENCENDIDO ENTONCES APAGAR led1` en la consola sin pulsar Enter. Captura el área de la consola con la instrucción escrita y las plantillas visibles.
 
 ![Consola de instrucciones](docs/demo/img/01-consola.png)
 
@@ -22,7 +18,7 @@ Si el espacio aparece vacío, es porque la imagen todavía no está en la carpet
 
 **Nombre del archivo:** `02-dispositivos.png`
 
-**Cómo capturarla:** Enciende `LED 1` con su interruptor y captura la cuadrícula completa. Debe verse el icono encendido en color miel.
+
 
 ![Dispositivos con iconos](docs/demo/img/02-dispositivos.png)
 
@@ -30,7 +26,6 @@ Si el espacio aparece vacío, es porque la imagen todavía no está en la carpet
 
 **Nombre del archivo:** `03-resultado.png`
 
-**Cómo capturarla:** Escribe `ENCENDER led3` y pulsa Enter. Captura el panel Resultado con las tres etapas y la sugerencia «¿Quisiste decir?».
 
 ![Resultado con error semántico](docs/demo/img/03-resultado.png)
 
@@ -38,7 +33,6 @@ Si el espacio aparece vacío, es porque la imagen todavía no está en la carpet
 
 **Nombre del archivo:** `04-ir-optimizacion.png`
 
-**Cómo capturarla:** Escribe el programa de tres líneas `ENCENDER led1`, `ENCENDER led1`, `APAGAR led1` (Shift+Enter entre líneas) y pulsa Ejecutar. Captura el panel de IR con el código de tres direcciones y la lista de optimizaciones.
 
 ![Código intermedio y optimización](docs/demo/img/04-ir-optimizacion.png)
 
@@ -46,7 +40,7 @@ Si el espacio aparece vacío, es porque la imagen todavía no está en la carpet
 
 **Nombre del archivo:** `05-programa-multilinea.png`
 
-**Cómo capturarla:** Captura la consola con el programa de tres líneas escrito, antes de pulsar Ejecutar. Muestra el contador de líneas.
+
 
 ![Programa de varias líneas](docs/demo/img/05-programa-multilinea.png)
 
@@ -54,57 +48,55 @@ Si el espacio aparece vacío, es porque la imagen todavía no está en la carpet
 
 **Nombre del archivo:** `06-correo-mailpit.png`
 
-**Cómo capturarla:** Usa la plantilla «Enviar un correo de prueba», pulsa Ejecutar y abre `http://localhost:8025`. Captura el correo recibido con su asunto y destinatario.
-
 ![Correo en Mailpit](docs/demo/img/06-correo-mailpit.png)
+![Correo en Mailpit](docs/demo/img/07-correo-mailpit.png)
 
 ### 7. Condicional SI … ENTONCES
 
 **Nombre del archivo:** `07-condicional.png`
 
-**Cómo capturarla:** Usa la plantilla «Ventilador si hace calor» con la temperatura en 28 °C: el resultado indica condición falsa. Luego sube la temperatura a 35 °C con el termómetro, repite la instrucción y captura el resultado con el ventilador encendido.
 
-![Condicional SI … ENTONCES](docs/demo/img/07-condicional.png)
 
-### 8. Modo claro
+![Condicional SI … ENTONCES](docs/demo/img/08-condicional.png)
+![Condicional SI … ENTONCES](docs/demo/img/09-condicional.png)
+![Condicional SI … ENTONCES](docs/demo/img/10-condicional.png)
 
-**Nombre del archivo:** `08-modo-claro.png`
 
-**Cómo capturarla:** Pulsa el botón «Modo claro» de la barra superior y captura la página completa o la parte de dispositivos y temperatura.
+### 8. Modo oscuro
 
-![Modo claro](docs/demo/img/08-modo-claro.png)
+**Nombre del archivo:** `08-modo-oscuro.png`
+
+![Modo claro](docs/demo/img/11-modo-oscuro.png)
 
 ### 9. Vista móvil
 
 **Nombre del archivo:** `09-movil.png`
 
-**Cómo capturarla:** Abre la aplicación desde el navegador del teléfono o en el modo de dispositivo móvil (ancho de 390 px) y captura la pantalla con la consola y los dispositivos.
 
-![Vista móvil](docs/demo/img/09-movil.png)
+![Vista móvil](docs/demo/img/12-movil.jpeg)
 
 ### 10. Gestión de dispositivos
 
 **Nombre del archivo:** `10-gestion-dispositivos.png`
 
-**Cómo capturarla:** Pulsa «Agregar dispositivo» y captura el modal con los campos llenos. Luego pulsa «Eliminar» en una tarjeta y captura la confirmación de SweetAlert2.
 
-![Gestión de dispositivos](docs/demo/img/10-gestion-dispositivos.png)
+![Gestión de dispositivos](docs/demo/img/13-gestion-dispositivos.png)
+![Gestión de dispositivos](docs/demo/img/14-gestion-dispositivos.png)
+![Gestión de dispositivos](docs/demo/img/15-gestion-dispositivos.png)
 
 ### 11. Docker
 
 **Nombre del archivo:** `11-docker.png`
 
-**Cómo capturarla:** En la carpeta del proyecto ejecuta `docker compose ps` y captura la salida con los tres servicios en estado running.
 
-![Docker](docs/demo/img/11-docker.png)
+![Docker](docs/demo/img/16-docker.png)
 
 ### 12. Pruebas automatizadas
 
 **Nombre del archivo:** `12-pruebas.png`
 
-**Cómo capturarla:** En `backend` ejecuta `python -m pytest -q` y captura la línea final con el número de pruebas aprobadas.
 
-![Pruebas automatizadas](docs/demo/img/12-pruebas.png)
+![Pruebas automatizadas](docs/demo/img/17-pruebas.png)
 
 ## Cumplimiento de criterios de evaluación
 
